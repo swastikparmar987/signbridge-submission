@@ -147,6 +147,17 @@ export function DictionaryView({ initialGloss, onTrySigningLive }: DictionaryVie
   const listenerRef = React.useRef<((results: MediaPipeHandsResults) => void) | null>(null)
   const activeFrameRef = React.useRef(0)
   const signDetailRef = React.useRef<DictionarySignDetail | null>(null)
+  const mountedRef = React.useRef(true)
+
+  /* Attach the live stream to the mirror <video> as soon as it mounts. */
+  const attachVideo = React.useCallback((el: HTMLVideoElement | null) => {
+    videoRef.current = el
+    const stream = streamRef.current
+    if (el && stream && el.srcObject !== stream) {
+      el.srcObject = stream
+      void el.play().catch(() => {})
+    }
+  }, [])
 
   React.useEffect(() => {
     signDetailRef.current = signDetail
@@ -244,7 +255,9 @@ export function DictionaryView({ initialGloss, onTrySigningLive }: DictionaryVie
   }, [])
 
   React.useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       stopPracticeCam()
     }
   }, [stopPracticeCam])
@@ -259,6 +272,10 @@ export function DictionaryView({ initialGloss, onTrySigningLive }: DictionaryVie
         video: { width: { ideal: 360 }, height: { ideal: 270 }, facingMode: "user" },
         audio: false
       })
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       streamRef.current = stream
       setCamActive(true)
 
@@ -331,6 +348,18 @@ export function DictionaryView({ initialGloss, onTrySigningLive }: DictionaryVie
       stopPracticeCam()
     }
   }
+
+  // Turn the Live Mirror on automatically when the dictionary opens.
+  const startPracticeCamRef = React.useRef(startPracticeCam)
+  React.useEffect(() => {
+    startPracticeCamRef.current = startPracticeCam
+  })
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (mountedRef.current && !streamRef.current) void startPracticeCamRef.current()
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   const activeVocabIndex = React.useMemo(() => {
     const idx = vocab.findIndex((v) => v.gloss === selectedGloss)
@@ -542,7 +571,8 @@ export function DictionaryView({ initialGloss, onTrySigningLive }: DictionaryVie
               {camActive ? (
                 <>
                   <video
-                    ref={videoRef}
+                    ref={attachVideo}
+                    autoPlay
                     muted
                     playsInline
                     className="w-full h-full object-cover scale-x-[-1]"

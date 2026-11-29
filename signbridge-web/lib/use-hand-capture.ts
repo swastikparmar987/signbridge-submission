@@ -37,6 +37,18 @@ export function resampleTo32Frames(frames: number[][][]): number[][][] {
  */
 export function useHandCapture() {
   const videoRef = React.useRef<HTMLVideoElement | null>(null)
+  const streamRef = React.useRef<MediaStream | null>(null)
+
+  /* The camera starts when the screen opens, but the <video> may only mount later (for example
+     after "Start" in Practice). Attach the live stream whenever the element appears. */
+  const attachVideo = React.useCallback((el: HTMLVideoElement | null) => {
+    videoRef.current = el
+    const stream = streamRef.current
+    if (el && stream && el.srcObject !== stream) {
+      el.srcObject = stream
+      void el.play().catch(() => {})
+    }
+  }, [])
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const [isCameraOn, setIsCameraOn] = React.useState(true)
   const [cameraError, setCameraError] = React.useState<string | null>(null)
@@ -107,6 +119,7 @@ export function useHandCapture() {
           stream.getTracks().forEach((t) => t.stop())
           return
         }
+        streamRef.current = stream
         const video = videoRef.current
         if (video) {
           video.srcObject = stream
@@ -141,6 +154,7 @@ export function useHandCapture() {
       if (rafId) cancelAnimationFrame(rafId)
       clearMediaPipeHandsListener(onResults)
       stream?.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
       setIsHandTracked(false)
     }
   }, [isCameraOn, onResults])
@@ -190,7 +204,8 @@ export function useHandCapture() {
   }, [])
 
   return {
-    videoRef,
+    /** Callback ref for the preview <video>; it receives the live stream whenever it mounts. */
+    videoRef: attachVideo,
     canvasRef,
     isCameraOn,
     setIsCameraOn,

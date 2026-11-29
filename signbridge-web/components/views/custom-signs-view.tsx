@@ -138,6 +138,18 @@ export function CustomSignsView({
   const capturedFramesRef = React.useRef<number[][][]>([])
   const lastFrameTimeRef = React.useRef(0)
 
+  /* The camera starts as soon as this window opens, but each step renders its own <video>
+     (a small preview while picking, the full stage while recording). Attach the live stream to
+     whichever element is mounted, so the picture appears instantly on every step. */
+  const attachVideo = React.useCallback((el: HTMLVideoElement | null) => {
+    videoRef.current = el
+    const stream = streamRef.current
+    if (el && stream && el.srcObject !== stream) {
+      el.srcObject = stream
+      void el.play().catch(() => {})
+    }
+  }, [])
+
   React.useEffect(() => {
     const t = window.setTimeout(() => {
       fetch("/api/vocabulary?limit=2731")
@@ -610,7 +622,7 @@ export function CustomSignsView({
       className="relative aspect-video w-full rounded-[22px] bg-[#120F1B] border border-white/10 overflow-hidden flex items-center justify-center"
     >
       <video
-        ref={videoRef}
+        ref={attachVideo}
         autoPlay
         playsInline
         muted
@@ -786,11 +798,29 @@ export function CustomSignsView({
       <section className="sb-surface-card rounded-[26px] p-5 sm:p-6">
         {step === "pick" && (
           <div className="space-y-5">
-            <div>
-              <h2 className="text-lg font-extrabold text-[#FAF6F0]">Which sign do you want to teach?</h2>
-              <p className="text-sm text-[#ACA5BC]">
-                Search any of the {vocabList.length || 2731} ASL words, or type your own name for a new sign.
-              </p>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-[#FAF6F0]">Which sign do you want to teach?</h2>
+                <p className="text-sm text-[#ACA5BC]">
+                  Search any of the {vocabList.length || 2731} ASL words, or type your own name for a new sign.
+                </p>
+              </div>
+              <div
+                className="relative hidden sm:block w-40 shrink-0 aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#120F1B]"
+                aria-label={cameraBlocked ? "Camera off" : "Camera preview"}
+              >
+                <video
+                  ref={attachVideo}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={`h-full w-full object-cover scale-x-[-1] ${cameraBlocked ? "opacity-0" : "opacity-100"}`}
+                />
+                <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className={`h-1.5 w-1.5 rounded-full ${cameraBlocked ? "bg-white/40" : "bg-emerald-400"}`} />
+                  {cameraBlocked ? (cameraError ? "Camera blocked" : "Camera off") : "Camera on"}
+                </span>
+              </div>
             </div>
 
             <div data-tour="custom-gloss-input" className="flex flex-col sm:flex-row gap-2">
