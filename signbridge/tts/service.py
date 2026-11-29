@@ -35,7 +35,7 @@ class KokoroTTSService:
     def _load_model(self):
         if not KOKORO_MODULE_AVAILABLE:
             self._init_error = "kokoro_onnx or soundfile module not installed"
-            logger.warning(self._init_error)
+            logger.info("Offline Kokoro voice not installed (optional); speech uses the browser voice instead.")
             return
 
         model_path = self.model_dir / "kokoro-v0_19.onnx"

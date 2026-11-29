@@ -50,11 +50,26 @@ def ensure_python_deps() -> None:
     stamp.touch()
 
 
+NODE_HELP = "Install Node.js (the LTS version) from https://nodejs.org, then run SignBridge again."
+
+
 def npm() -> str:
     exe = shutil.which("npm.cmd" if WINDOWS else "npm")
     if not exe:
-        sys.exit("Node.js is required but `npm` wasn't found. Install Node.js 20+ from https://nodejs.org and run this again.")
+        sys.exit("\nSignBridge needs Node.js, and it isn't installed.\n" + NODE_HELP)
     return exe
+
+
+def check_node() -> None:
+    node = shutil.which("node")
+    if not node:
+        sys.exit("\nSignBridge needs Node.js, and it isn't installed.\n" + NODE_HELP)
+    try:
+        major = int(subprocess.check_output([node, "--version"], text=True).strip().lstrip("v").split(".")[0])
+    except Exception:
+        return
+    if major < 20:
+        sys.exit(f"\nSignBridge needs Node.js 20 or newer (you have {major}).\n" + NODE_HELP)
 
 
 def ensure_node_deps() -> None:
@@ -85,7 +100,8 @@ def port_busy(port: int) -> bool:
 
 def main() -> int:
     if sys.version_info < (3, 10):
-        sys.exit("SignBridge needs Python 3.10 or newer.")
+        sys.exit("\nSignBridge needs Python 3.10 or newer.\nInstall it from https://www.python.org/downloads/, then run SignBridge again.")
+    check_node()
     for port in (BACKEND_PORT, FRONTEND_PORT):
         if port_busy(port):
             sys.exit(f"Port {port} is already in use. Close whatever is using it (maybe another SignBridge window) and try again.")

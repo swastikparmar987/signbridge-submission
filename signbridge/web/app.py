@@ -256,17 +256,14 @@ def _setup_complete() -> bool:
 async def startup_event():
     init_dataset_mappings()
     if not _model_available():
-        print(
-            "⚠️  SignBridge model not found. Open the website and it downloads automatically, "
-            "or run: python scripts/download_model.py"
-        )
+        print("ℹ️  First launch: the AI model downloads automatically when you open the website.")
         return
     try:
         predictor = get_predictor()
         if _setup_complete():
             model_downloader.mark_ready()
         else:
-            print("⚠️  3D sign animations not found. Open the website and they download automatically.")
+            print("ℹ️  The 3D sign animations download automatically when you open the website.")
         print(f"✅ SignBridge loaded {len(predictor.class_names)} glosses and dataset video mapping.")
     except Exception as e:
         print(f"⚠️ Startup warning: {e}")

@@ -44,11 +44,38 @@ It's also a place to **learn**. A 3D dictionary shows how every sign is made, a 
 </tr>
 </table>
 
+## How to run
+
+You need two free programs: **[Python 3.10+](https://www.python.org/downloads/)** and **[Node.js 20+](https://nodejs.org)**.
+
+1. **Get the code.** Clone this repository, or click the green **Code** button above and choose **Download ZIP**, then unzip it.
+   ```bash
+   git clone https://github.com/swastikparmar987/signbridge-submission.git
+   ```
+2. **Start SignBridge.** In the folder:
+   - **Mac:** double-click **`Start-SignBridge-Mac.command`**
+   - **Windows:** double-click **`Start-SignBridge-Windows.bat`**
+   - **Or, in a terminal:** `python3 start.py` (on Windows, `python start.py`)
+3. **Your browser opens SignBridge.** The first time, it installs everything and downloads the AI model, which takes a few minutes. After that it starts in seconds. Allow the camera and start signing.
+
+To stop, close the window that opened in step 2.
+
+<p align="center"><img src=".github/assets/screen-first-launch.webp" alt="First launch: SignBridge downloading its AI model, with a progress bar" width="560"><br><sub>The first launch downloads the AI model inside the page, then opens the studio by itself.</sub></p>
+
+<details>
+<summary>Trouble starting?</summary>
+
+- **Mac says the file "can't be opened":** right-click it, choose **Open**, then **Open** again. This happens with downloaded ZIPs.
+- **"Port … is already in use":** SignBridge is already running in another window. Close that window first.
+- **Only some signs are recognised:** the studio starts in **Conversation mode** (about 100 everyday signs, most accurate). To use all 2,731, open the studio settings (⚙️) and switch it off.
+- **Other setups** (Docker, separate servers, offline model download) are in [docs/deployment.md](docs/deployment.md).
+</details>
+
 ## Contents
 
+- [How to run](#how-to-run)
 - [Screenshots](#screenshots)
 - [How it works](#how-it-works)
-- [Quick start](#quick-start)
 - [Results](#results)
 - [Architecture](#architecture)
 - [REST API](#rest-api)
@@ -128,53 +155,6 @@ flowchart LR
 
 ---
 
-## Quick start
-
-You need **Python 3.10+** and **Node.js 20+**. Then it's one command:
-
-```bash
-git clone https://github.com/swastikparmar987/signbridge-submission.git
-cd signbridge-submission
-python3 start.py          # Windows: python start.py
-```
-
-The first run installs everything (a few minutes), starts SignBridge and opens **http://localhost:3000** in your browser. That's the only address you need. The landing page is at `/` and the studio is at `/app`. Allow camera access when asked, and press **Ctrl+C** in the terminal to stop.
-
-<details>
-<summary>Prefer to start the two parts yourself?</summary>
-
-SignBridge is a FastAPI server (the AI, on port 8001) and a Next.js website (port 3000) that talks to it. In two terminals:
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-PYTHONPATH=. python -m uvicorn signbridge.web.app:app --host 127.0.0.1 --port 8001
-```
-
-```bash
-cd signbridge-web && npm install && npm run dev
-```
-
-Then open http://localhost:3000.
-</details>
-
-### First launch
-
-The first time you open SignBridge, it downloads the recognition model and the 3D sign animations (about 73 MB) automatically and shows the progress. When the download finishes, the studio opens on its own, with no restart. Every file is checked against its SHA-256 checksum, and later launches start instantly.
-
-<p align="center"><img src=".github/assets/screen-first-launch.webp" alt="First-launch screen downloading the recognition model with a progress bar" width="640"></p>
-
-To install the model ahead of time instead (for example for Docker, CI or an offline machine), run `python scripts/download_model.py`.
-
-> [!TIP]
-> The studio starts in **Conversation mode**, which listens for about 100 everyday signs and is the most accurate. To use all 2,731 signs, open the studio's settings (⚙️) and switch **Conversation mode** off.
-
-The deployed model is an INT8 build of Ensemble V2 for fast CPU inference. On 4,000 test clips it scored 71.75% Top-1 against 71.80% for the full-precision model, and gave the same top answer 99.3% of the time.
-
-More setup options, including Docker, Render, Vercel and environment variables, are in [docs/deployment.md](docs/deployment.md).
-
----
-
 ## Results
 
 All numbers are on the official **ASL Citizen** test split: **32,941 clips, 2,731 signs, 11 signers never seen** in training or validation. Model choice, ensemble weights and thresholds were tuned on the validation split only.
@@ -187,6 +167,8 @@ All numbers are on the official **ASL Citizen** test split: **32,941 clips, 2,73
 | Macro F1 | 70.03% | 68.67% | **71.21%** |
 | NO_SIGN AUROC | 0.99984 | 0.99952 | 0.99981 |
 | Latency per window | | | 11.87 ms (ONNX, Apple M2 Pro) |
+
+The deployed model is an INT8 build of Ensemble V2 for fast CPU inference. On 4,000 test clips it scored 71.75% Top-1 against 71.80% for the full-precision model, and gave the same top answer 99.3% of the time.
 
 ### From 34.8% to 71.9% in 17 experiments
 
