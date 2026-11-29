@@ -1,0 +1,49 @@
+name: Bug report
+description: Something isn't working as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open /app
+        2. Choose Words mode
+        3. Sign HELLO
+        4. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Live recognition
+        - Continuous signing
+        - Fingerspelling
+        - 3D dictionary
+        - Custom Sign Learner
+        - Practice
+        - Model download / setup
+        - Backend API
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "macOS 15, Chrome 131, Python 3.11, Node 22"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Errors from the browser console or the backend terminal.
+      render: text

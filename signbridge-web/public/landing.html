@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SignBridge · Your hands speak. Now the world listens.</title>
+<meta name="description" content="SignBridge turns American Sign Language into words and a natural voice as you sign, so the people around you understand you. All you need is a camera.">
+<meta name="theme-color" content="#09070D">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SignBridge · Your hands speak. Now the world listens.">
+<meta property="og:description" content="Sign the way you always do. SignBridge turns your signs into words and a voice, so everyone understands you.">
+<meta property="og:image" content="/mascot-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="preload" href="/models/hand-right.glb" as="fetch" crossorigin>
+<link rel="preload" href="/models/hand-left.glb" as="fetch" crossorigin>
+<link rel="stylesheet" href="/landing/landing.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script>
+  document.documentElement.classList.add('js');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reduce');
+</script>
+</head>
+<body class="locked">
+<a class="skip" href="#main">Skip to content</a>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fallback" id="fallback" aria-hidden="true" hidden><img src="/mascot-hero.png" alt=""></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Choice first: browsers only allow sound after a click -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateLine">
+  <div class="gate-fx" aria-hidden="true">
+    <i class="gate-rays"></i><i class="gate-aura"></i>
+    <span class="spark" style="--x:-34vw;--d:0s;--t:9s"></span><span class="spark" style="--x:-22vw;--d:2.2s;--t:11s"></span>
+    <span class="spark" style="--x:-12vw;--d:4.1s;--t:8s"></span><span class="spark" style="--x:-4vw;--d:1.2s;--t:12s"></span>
+    <span class="spark" style="--x:6vw;--d:3.3s;--t:10s"></span><span class="spark" style="--x:15vw;--d:.6s;--t:9.5s"></span>
+    <span class="spark" style="--x:24vw;--d:5s;--t:11.5s"></span><span class="spark" style="--x:33vw;--d:2.8s;--t:8.5s"></span>
+  </div>
+  <div class="gate-card" id="gateCard">
+    <div class="lockup" id="lockup">
+      <div class="mark">
+        <i class="mark-ring" aria-hidden="true"></i>
+        <img class="mark-glow" src="/logo.png" alt="" aria-hidden="true">
+        <img class="mark-img" src="/logo.png" alt="SignBridge logo">
+      </div>
+      <p class="lock-word" aria-label="SignBridge"><span>Sign</span><span class="b">Bridge</span></p>
+    </div>
+    <p class="gate-line" id="gateLine">Watch with sound, or <em>in silence,</em><br>the way many people live every day.</p>
+    <div class="gate-btns">
+      <button class="gbtn gbtn-primary" id="enterSound" data-sfx>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w1" d="M15 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="w2" d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Enter with sound</span>
+      </button>
+      <button class="gbtn gbtn-ghost" id="enterQuiet" data-sfx>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 10l4 4M20 10l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Enter in silence</span>
+      </button>
+    </div>
+    <p class="gate-note"><span class="gate-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="gateNote" aria-live="polite">Headphones recommended</span></p>
+  </div>
+</div>
+
+<!-- The opener: a film frame, a lens flare and a title card -->
+<div class="letterbox" id="letterbox" aria-hidden="true"><i></i><i></i></div>
+<div class="flare" id="flare" aria-hidden="true"></div>
+<div class="title-card" id="titleCard" aria-hidden="true">
+  <p class="tc-word"><span>S</span><span>i</span><span>g</span><span>n</span><span class="o">B</span><span class="o">r</span><span class="o">i</span><span class="o">d</span><span class="o">g</span><span class="o">e</span></p>
+  <p class="tc-line">A story told without a single spoken word.</p>
+</div>
+<button class="skip-intro pill" id="skipIntro">Skip intro</button>
+
+<header class="nav" id="nav" aria-label="Main">
+  <a href="#story" class="brand" data-sfx aria-label="SignBridge, back to the start"><img src="/logo.png" alt="">SignBridge</a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#silence" data-sfx>Story</a>
+    <a href="#how" data-sfx>How</a>
+    <a href="#moments" data-sfx>Moments</a>
+    <a href="#learn" data-sfx>Learn</a>
+    <a href="#faq" data-sfx>FAQ</a>
+  </nav>
+  <a class="btn-primary btn-sm" href="/app" data-sfx>Start signing<span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+</header>
+
+<button class="sound-pill" data-sound-toggle id="soundToggle" aria-pressed="false" aria-label="Toggle sound" data-sfx>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Sound off</span>
+</button>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<main id="main">
+
+  <!-- 1 · HERO: the fist opens and the bridge forms -->
+  <section class="ch hero" id="story" aria-label="Introduction">
+    <div class="stage">
+      <p class="cap" data-win="0.015,0.2">Every day, a conversation<br>ends before it begins.</p>
+      <div class="cue" data-win="0,0.03"><span>Scroll</span><i></i></div>
+      <div class="hero-copy" data-win="0.5,9">
+        <p class="label"><i class="dot"></i>Sign language, understood</p>
+        <h1 class="h1" data-split>Your hands speak.<br>Now the world <em>listens.</em></h1>
+      </div>
+      <div class="hero-side" data-win="0.56,9">
+        <p class="sub">SignBridge turns sign language into words and a natural voice as you sign. All you need is a camera.</p>
+        <div class="ctas">
+          <a class="btn-primary" href="/app" data-sfx>Start signing<span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="btn-ghost" href="#silence" data-sfx>Watch the story</a>
+        </div>
+        <p class="proof"><b>2,731</b> signs · Works in your browser</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · THE SILENCE: the bridge breaks -->
+  <section class="ch silence" id="silence" aria-labelledby="silenceTitle">
+    <div class="stage">
+      <p class="ghost" aria-hidden="true" data-win="0.08,9">Unheard</p>
+      <div class="copy copy-left" data-win="0.3,9">
+        <p class="label">01 <span class="rule"></span> The silence</p>
+        <h2 class="h2" id="silenceTitle" data-split>Most of the world was never taught to <em>listen with its eyes.</em></h2>
+        <div class="stat"><span class="num">70M</span><span class="stat-l">Deaf people use sign language. Most of the people around them don’t.<small>Source: World Federation of the Deaf</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · UNDERSTOOD: how it works, in three beats -->
+  <section class="ch understood" id="how" aria-labelledby="howTitle">
+    <div class="stage">
+      <ol class="rail" aria-hidden="true"><li>01</li><li>02</li><li>03</li></ol>
+      <div class="copy copy-left copy-low">
+        <p class="label" id="howTitle">02 <span class="rule"></span> How it works</p>
+        <div class="beats">
+          <div class="beat" data-win="0,0.34"><h2 class="h2" data-split>Sign the way <em>you always do.</em></h2><p class="body">Word by word, or letter by letter. No gloves, no special camera, nothing to learn.</p></div>
+          <div class="beat" data-win="0.34,0.67"><h2 class="h2" data-split>Every movement, <em>understood.</em></h2><p class="body">SignBridge follows the shape and motion of your hands and knows what you mean.</p></div>
+          <div class="beat" data-win="0.67,9"><h2 class="h2" data-split>And finally, <em>heard.</em></h2><p class="body">Your words appear on screen and can be spoken aloud in a natural voice.</p></div>
+        </div>
+      </div>
+      <div class="heard" aria-live="polite">
+        <span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <p class="heard-word" id="heardWord"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · MOMENTS -->
+  <section class="ch moments" id="moments" aria-labelledby="momentsTitle">
+    <div class="stage">
+      <p class="label label-c" id="momentsTitle">03 <span class="rule"></span> Moments that matter</p>
+      <div class="moment" data-win="0,0.25"><p class="m-place">At the café</p><blockquote class="quote">“One oat latte, please.”</blockquote><p class="m-line">Order the way you speak. The barista hears every word.</p></div>
+      <div class="moment" data-win="0.25,0.5"><p class="m-place">At home</p><blockquote class="quote">“I love you, Grandma.”</blockquote><p class="m-line">The words that matter most should never need a translator in the room.</p></div>
+      <div class="moment" data-win="0.5,0.75"><p class="m-place">At the interview</p><blockquote class="quote">“Hello, I’m ready when you are.”</blockquote><p class="m-line">They hear your answers. Not the gap.</p></div>
+      <div class="moment" data-win="0.75,9"><p class="m-place">At the doctor</p><blockquote class="quote">“It started three days ago.”</blockquote><p class="m-line">When it matters most, nothing gets lost between you.</p></div>
+      <div class="m-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <!-- 5 · LEARN -->
+  <section class="ch learn" id="learn" aria-labelledby="learnTitle">
+    <div class="stage">
+      <div class="copy copy-left" data-win="0,9">
+        <p class="label">04 <span class="rule"></span> Learn with your hands</p>
+        <h2 class="h2" id="learnTitle" data-split>Your first sign is <em>one tap away.</em></h2>
+        <div class="chips" role="group" aria-label="Signs to try">
+          <button class="chip-btn on" data-pose="HELLO" data-name="Hello" aria-pressed="true">Hello</button>
+          <button class="chip-btn" data-pose="LOVE" data-name="I love you" aria-pressed="false">I love you</button>
+          <button class="chip-btn" data-pose="A" data-name="Letter A" aria-pressed="false">A</button>
+          <button class="chip-btn" data-pose="B" data-name="Letter B" aria-pressed="false">B</button>
+          <button class="chip-btn" data-pose="C" data-name="Letter C" aria-pressed="false">C</button>
+          <button class="chip-btn" data-pose="L" data-name="Letter L" aria-pressed="false">L</button>
+          <button class="chip-btn" data-pose="O" data-name="Letter O" aria-pressed="false">O</button>
+          <button class="chip-btn" data-pose="V" data-name="Letter V" aria-pressed="false">V</button>
+          <button class="chip-btn" data-pose="W" data-name="Letter W" aria-pressed="false">W</button>
+          <button class="chip-btn" data-pose="Y" data-name="Letter Y" aria-pressed="false">Y</button>
+        </div>
+        <p class="now" aria-live="polite">Now signing <b id="nowSigning">Hello</b></p>
+        <div class="big-stat"><span class="big-num" id="count" data-to="2731">2,731</span><span class="stat-l">signs you can learn and use,<br>and more on the way.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · PROMISE -->
+  <section class="ch promise" aria-label="Our promise">
+    <div class="stage">
+      <p class="promise-text" id="promise"><span class="pl">Every sign deserves to be understood.</span> <span class="pl">Every person deserves to be <em>heard.</em></span></p>
+    </div>
+  </section>
+
+  <!-- 7 · FAQ -->
+  <section class="faq" id="faq" aria-labelledby="faqTitle">
+    <div class="faq-wrap">
+      <p class="label" data-reveal>05 <span class="rule"></span> Questions</p>
+      <h2 class="h2" id="faqTitle" data-reveal>Good questions.<br><em>Honest answers.</em></h2>
+      <div class="qa" data-reveal>
+        <details><summary>Who is SignBridge for?<i aria-hidden="true"></i></summary><p>For Deaf and hard of hearing people who sign, and for everyone who wants to understand them: family, friends, coworkers, teachers and anyone learning sign language.</p></details>
+        <details><summary>Which sign language does it understand?<i aria-hidden="true"></i></summary><p>American Sign Language, also known as ASL.</p></details>
+        <details><summary>Do I need any special equipment?<i aria-hidden="true"></i></summary><p>No. A regular webcam is enough. Good light on your hands helps.</p></details>
+        <details><summary>Does it speak out loud?<i aria-hidden="true"></i></summary><p>Yes. SignBridge can say your words in a natural voice, or you can keep it silent and let people read the words on screen.</p></details>
+        <details><summary>Can it learn my own signs?<i aria-hidden="true"></i></summary><p>Yes. You can teach SignBridge your own signs so it understands the way you sign.</p></details>
+        <details><summary>Can I use it to learn ASL?<i aria-hidden="true"></i></summary><p>Yes. Practice letters and words, watch how the hand should move, and see right away when you get it.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · FINALE: the hands meet -->
+  <section class="ch finale" id="finale" aria-labelledby="finaleTitle">
+    <div class="stage">
+      <h2 class="sr-only">SignBridge</h2>
+      <div class="finale-copy" data-win="0.62,9">
+        <h2 class="h2" id="finaleTitle" data-split>Say hello <em>in a new way.</em></h2>
+        <a class="btn-primary btn-lg" href="/app" data-sfx>Start signing<span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+      <p class="word-hint" data-win="0.66,9" aria-hidden="true">Move through the light</p>
+      <footer class="footer" data-win="0.6,9">
+        <span class="foot-brand"><img src="/logo.png" alt="">© 2026 SignBridge</span>
+        <span class="foot-tag">Made so every sign is understood.</span>
+        <span class="foot-links"><a href="/app" data-sfx>Open the app</a><a href="#story" data-sfx>Back to the start ↑</a></span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+
+
+<script src="/landing/sound.js"></script>
+<script src="/landing/story.js"></script>
+<script type="module" src="/landing/scene.js"></script>
+
+<!-- First launch: start downloading the recognition model while the visitor watches the intro. -->
+<a id="sb-model-pill" href="/app" hidden
+   style="position:fixed;right:20px;bottom:20px;z-index:9999;align-items:center;gap:10px;
+          padding:10px 16px;border-radius:999px;background:rgba(31,26,46,.88);backdrop-filter:blur(12px);
+          border:1px solid rgba(255,160,60,.35);color:#FAF6F0;font:500 13px/1.2 system-ui,sans-serif;
+          text-decoration:none;box-shadow:0 10px 30px -12px rgba(255,121,0,.6)">
+  <span style="position:relative;width:64px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden">
+    <span id="sb-model-bar" style="position:absolute;inset:0 auto 0 0;width:2%;border-radius:99px;
+          background:linear-gradient(90deg,#ff7a00,#ffc46b);transition:width .3s ease"></span>
+  </span>
+  <span id="sb-model-text">Preparing AI model…</span>
+</a>
+<script>
+(() => {
+  const pill = document.getElementById("sb-model-pill");
+  const bar = document.getElementById("sb-model-bar");
+  const text = document.getElementById("sb-model-text");
+  const show = (on) => { pill.hidden = !on; pill.style.display = on ? "flex" : "none"; };
+  const get = (method) =>
+    fetch(method === "POST" ? "/api/model/download" : "/api/model/status", { method, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+
+  function render(s) {
+    if (s.ready) {
+      bar.style.width = "100%";
+      text.textContent = "AI model ready · Open the app →";
+      setTimeout(() => show(false), 6000);
+      return true;
+    }
+    if (s.status === "error") {
+      text.textContent = "Model download failed · Open the app to retry";
+      return true;
+    }
+    const total = s.bytes_total || 0;
+    const pct = s.status === "loading" ? 100 : total ? Math.round(((s.bytes_done || 0) / total) * 100) : 0;
+    bar.style.width = Math.max(pct, 2) + "%";
+    text.textContent = s.status === "loading" ? "Loading AI model…" : "Preparing AI model · " + pct + "%";
+    return false;
+  }
+
+  get("GET").then(async (s) => {
+    if (!s || s.ready) return; // backend offline, or nothing to do
+    show(true);
+    if (s.status === "missing") s = (await get("POST")) || s;
+    if (render(s)) return;
+    const id = setInterval(async () => {
+      const next = await get("GET");
+      if (next && render(next)) clearInterval(id);
+    }, 700);
+  });
+})();
+</script>
+</body>
+</html>

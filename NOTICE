@@ -1,0 +1,6 @@
+SignBridge
+Copyright 2026 Swastik Parmar
+
+This product includes software developed by Swastik Parmar.
+Models were trained on the ASL Citizen dataset (Microsoft Research).
+Hand tracking uses MediaPipe (Google), licensed under Apache 2.0.

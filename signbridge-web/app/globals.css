@@ -1,0 +1,277 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Brand orange (from the SignBridge logo). Remaps every amber-* utility to the brand scale. */
+  --color-amber-50: #FFF4EC;
+  --color-amber-100: #FFE6D3;
+  --color-amber-200: #FFC9A5;
+  --color-amber-300: #FFA66D;
+  --color-amber-400: #FF8A3D;
+  --color-amber-500: #FB6A18;
+  --color-amber-600: #E5560B;
+  --color-amber-700: #BE420A;
+  --color-amber-800: #973610;
+  --color-amber-900: #7A2F11;
+  --color-amber-950: #421506;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* SignBridge Dark Velvet Studio Design Tokens */
+  --sb-primary: #FB6A18;
+  --sb-primary-dark: #E5560B;
+  --sb-primary-light: rgba(251, 106, 24, 0.22);
+  --sb-primary-soft: rgba(251, 106, 24, 0.14);
+
+  --sb-background: #15121E;
+  --sb-surface: #1D1829;
+  --sb-surface-warm: #1F1A2C;
+  --sb-surface-glass: rgba(27, 23, 38, 0.82);
+  --sb-surface-muted: #261F36;
+
+  --sb-border: rgba(255, 255, 255, 0.11);
+  --sb-border-warm: rgba(251, 106, 24, 0.25);
+
+  --sb-text-primary: #FAF6F0;
+  --sb-text-secondary: #ACA5BC;
+  --sb-text-muted: #7E7890;
+
+  --sb-success: #34D399;
+  --sb-warning: #FBBF24;
+  --sb-error: #F87171;
+
+  /* Shadcn Semantic Token Mapping */
+  --background: var(--sb-background);
+  --foreground: var(--sb-text-primary);
+  --card: var(--sb-surface);
+  --card-foreground: var(--sb-text-primary);
+  --popover: #1D1829;
+  --popover-foreground: var(--sb-text-primary);
+  --primary: var(--sb-primary);
+  --primary-foreground: #17110B;
+  --secondary: var(--sb-surface-muted);
+  --secondary-foreground: #FAF6F0;
+  --muted: #261F36;
+  --muted-foreground: var(--sb-text-secondary);
+  --accent: var(--sb-primary-soft);
+  --accent-foreground: #FFC9A5;
+  --destructive: var(--sb-error);
+  --border: var(--sb-border);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: var(--sb-primary);
+
+  --chart-1: #FB6A18;
+  --chart-2: #34D399;
+  --chart-3: #A78BFA;
+  --chart-4: #FF8A3D;
+  --chart-5: #60A5FA;
+
+  --radius: 1.15rem;
+
+  --sidebar: #181423;
+  --sidebar-foreground: var(--sb-text-primary);
+  --sidebar-primary: var(--sb-primary);
+  --sidebar-primary-foreground: #17110B;
+  --sidebar-accent: var(--sb-primary-soft);
+  --sidebar-accent-foreground: #FFC9A5;
+  --sidebar-border: var(--sb-border);
+  --sidebar-ring: var(--sb-primary);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    background-color: var(--sb-background);
+    color: var(--sb-text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--sb-background);
+    color: var(--sb-text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Velvet Obsidian Atmospheric Backdrop */
+.sb-ambient-cream {
+  background-color: var(--sb-background);
+  background-image:
+    radial-gradient(ellipse 68% 48% at 15% 0%, rgba(251, 106, 24, 0.11) 0%, transparent 62%),
+    radial-gradient(ellipse 56% 44% at 88% 8%, rgba(139, 92, 246, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 65% 52% at 50% 96%, rgba(45, 36, 68, 0.28) 0%, transparent 68%);
+}
+
+/* Floating Frosted Obsidian Pill Navbar */
+.sb-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(29, 24, 41, 0.88) 0%,
+    rgba(22, 18, 32, 0.82) 100%
+  );
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 20px 48px -16px rgba(0, 0, 0, 0.72),
+    0 6px 20px -6px rgba(251, 106, 24, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Elevated Dark Velvet Cards */
+.sb-dashboard-card,
+.sb-surface-card {
+  background-color: var(--sb-surface-warm);
+  border: 1px solid var(--sb-border);
+  box-shadow:
+    0 18px 42px -18px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.sb-glass-card {
+  background: var(--sb-surface-glass);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 18px 42px -20px rgba(0, 0, 0, 0.7),
+    0 4px 14px -4px rgba(251, 106, 24, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.sb-orange-pill {
+  background: linear-gradient(135deg, #FB6A18 0%, #EA580C 58%, #C2410C 100%);
+  box-shadow:
+    0 10px 26px -8px rgba(251, 106, 24, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+/* Custom subtle velvet scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(172, 165, 188, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 106, 24, 0.48);
+}
+
+/* ── Deaf-first feedback: peripheral edge alerts & speaking waveform ── */
+@keyframes sb-edge-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.sb-edge-breathe { animation: sb-edge-breathe 2.8s ease-in-out infinite; }
+.sb-edge-breathe-fast { animation: sb-edge-breathe 0.9s ease-in-out infinite; }
+
+@keyframes sb-edge-pulse {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.sb-edge-pulse-word {
+  box-shadow: inset 0 0 0 7px rgba(255, 138, 61, 1), inset 0 0 170px rgba(251, 106, 24, 0.6);
+  animation: sb-edge-pulse 0.9s ease-out forwards;
+}
+.sb-edge-pulse-letter {
+  box-shadow: inset 0 0 0 4px rgba(255, 166, 109, 0.9), inset 0 0 90px rgba(255, 138, 61, 0.35);
+  animation: sb-edge-pulse 0.5s ease-out forwards;
+}
+/* Sentence: two gentle pulses (2 Hz max) in amber → green */
+@keyframes sb-edge-pulse-double {
+  0% { opacity: 0; box-shadow: inset 0 0 0 7px rgba(255, 181, 71, 1), inset 0 0 180px rgba(255, 181, 71, 0.55); }
+  15% { opacity: 1; }
+  45% { opacity: 0.15; }
+  65% { opacity: 1; box-shadow: inset 0 0 0 7px rgba(52, 211, 153, 1), inset 0 0 180px rgba(52, 211, 153, 0.5); }
+  100% { opacity: 0; box-shadow: inset 0 0 0 7px rgba(52, 211, 153, 1), inset 0 0 180px rgba(52, 211, 153, 0.5); }
+}
+.sb-edge-pulse-sentence { animation: sb-edge-pulse-double 1.4s ease-out forwards; }
+@keyframes sb-edge-pulse-warn {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  40% { opacity: 0.1; }
+  60% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+.sb-edge-pulse-warn {
+  box-shadow: inset 0 0 0 6px rgba(248, 113, 113, 1), inset 0 0 140px rgba(248, 113, 113, 0.45);
+  animation: sb-edge-pulse-warn 1.1s ease-out forwards;
+}
+
+@keyframes sb-wave {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+.sb-wave-bar { height: 4px; animation: sb-wave 0.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
