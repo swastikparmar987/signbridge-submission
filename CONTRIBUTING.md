@@ -14,7 +14,7 @@ pip install -r requirements-dev.txt
 cd signbridge-web && npm ci
 ```
 
-Start the backend and frontend as described in the [README](README.md#quick-start). The model downloads automatically the first time you open the site. To fetch it ahead of time, run `python scripts/download_model.py`.
+Run `python3 start.py` to start everything, as described in the [README](README.md#quick-start). The model downloads automatically the first time you open the site. To fetch it ahead of time, run `python scripts/download_model.py`.
 
 ## Run the checks
 

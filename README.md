@@ -130,28 +130,33 @@ flowchart LR
 
 ## Quick start
 
-You need **Python 3.10+** and **Node.js 20+**.
+You need **Python 3.10+** and **Node.js 20+**. Then it's one command:
 
 ```bash
 git clone https://github.com/swastikparmar987/signbridge-submission.git
 cd signbridge-submission
+python3 start.py          # Windows: python start.py
+```
 
-# Backend
-python3 -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
+The first run installs everything (a few minutes), starts SignBridge and opens **http://localhost:3000** in your browser. That's the only address you need. The landing page is at `/` and the studio is at `/app`. Allow camera access when asked, and press **Ctrl+C** in the terminal to stop.
+
+<details>
+<summary>Prefer to start the two parts yourself?</summary>
+
+SignBridge is a FastAPI server (the AI, on port 8001) and a Next.js website (port 3000) that talks to it. In two terminals:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 PYTHONPATH=. python -m uvicorn signbridge.web.app:app --host 127.0.0.1 --port 8001
 ```
 
-In a second terminal:
-
 ```bash
-cd signbridge-web
-npm install
-npm run dev
+cd signbridge-web && npm install && npm run dev
 ```
 
-Open **http://localhost:3000**. The landing page is at `/` and the studio is at `/app`. Allow camera access when asked.
+Then open http://localhost:3000.
+</details>
 
 ### First launch
 
