@@ -18,7 +18,7 @@ def _make_release(tmp: Path, files: dict) -> list:
     entries = []
     for name, data in files.items():
         (src / name).write_bytes(data)
-        entries.append(ModelFile(name, f"models/{name}", hashlib.sha256(data).hexdigest(), "ensemble"))
+        entries.append(ModelFile(name, f"models/{name}", hashlib.sha256(data).hexdigest(), "web"))
     return entries
 
 
@@ -49,7 +49,7 @@ class TestModelSetup(unittest.TestCase):
         entries = _make_release(self.tmp, {"a.onnx": b"a" * 5000, "b.onnx": b"b" * 3000})
         loaded = threading.Event()
         with self._env(), mock.patch.object(model_setup, "MODEL_FILES", entries):
-            dl = ModelDownloader(groups=("ensemble",), root=self.root, on_ready=loaded.set)
+            dl = ModelDownloader(groups=("web",), root=self.root, on_ready=loaded.set)
             self.assertEqual(dl.state()["status"], "missing")
             dl.start()
             state = _wait_for(dl, {"ready", "error"})
@@ -61,9 +61,9 @@ class TestModelSetup(unittest.TestCase):
 
     def test_checksum_mismatch_reports_error_and_leaves_no_file(self) -> None:
         entries = _make_release(self.tmp, {"a.onnx": b"real bytes"})
-        bad = [ModelFile("a.onnx", "models/a.onnx", "0" * 64, "ensemble")]
+        bad = [ModelFile("a.onnx", "models/a.onnx", "0" * 64, "web")]
         with self._env(), mock.patch.object(model_setup, "MODEL_FILES", bad):
-            dl = ModelDownloader(groups=("ensemble",), root=self.root)
+            dl = ModelDownloader(groups=("web",), root=self.root)
             dl.start()
             state = _wait_for(dl, {"ready", "error"})
         self.assertEqual(state["status"], "error")
@@ -74,9 +74,9 @@ class TestModelSetup(unittest.TestCase):
 
     def test_missing_asset_reports_error(self) -> None:
         (self.tmp / "release").mkdir()
-        entries = [ModelFile("nope.onnx", "models/nope.onnx", "0" * 64, "ensemble")]
+        entries = [ModelFile("nope.onnx", "models/nope.onnx", "0" * 64, "web")]
         with self._env(), mock.patch.object(model_setup, "MODEL_FILES", entries):
-            dl = ModelDownloader(groups=("ensemble",), root=self.root)
+            dl = ModelDownloader(groups=("web",), root=self.root)
             dl.start()
             state = _wait_for(dl, {"ready", "error"})
         self.assertEqual(state["status"], "error")
@@ -95,7 +95,7 @@ class TestModelSetup(unittest.TestCase):
         with self._env(), mock.patch.object(model_setup, "MODEL_FILES", entries), mock.patch.object(
             model_setup, "download_file", slow_download
         ):
-            dl = ModelDownloader(groups=("ensemble",), root=self.root)
+            dl = ModelDownloader(groups=("web",), root=self.root)
             dl.start()
             dl.start()
             dl.start()
@@ -109,7 +109,7 @@ class TestModelSetup(unittest.TestCase):
         (self.root / "models").mkdir()
         (self.root / "models/a.onnx").write_bytes(b"y" * 10)
         with mock.patch.object(model_setup, "MODEL_FILES", entries):
-            dl = ModelDownloader(groups=("ensemble",), root=self.root)
+            dl = ModelDownloader(groups=("web",), root=self.root)
         self.assertEqual(dl.state()["status"], "ready")
 
 

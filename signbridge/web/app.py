@@ -237,13 +237,19 @@ def _reload_predictors() -> None:
     get_predictor()
 
 
-model_downloader = ModelDownloader(groups=("ensemble",), root=PROJECT_ROOT, on_ready=_reload_predictors)
+model_downloader = ModelDownloader(groups=("web",), root=PROJECT_ROOT, on_ready=_reload_predictors)
 
 
 def _model_available() -> bool:
+    """True when the recognition model can load."""
     if _use_onnx_backend():
         return _onnx_ensemble_available()
     return True
+
+
+def _setup_complete() -> bool:
+    """True when everything the website needs is installed: the model and the 3D sign animations."""
+    return _model_available() and model_downloader.files_present()
 
 
 @app.on_event("startup")
@@ -257,7 +263,10 @@ async def startup_event():
         return
     try:
         predictor = get_predictor()
-        model_downloader.mark_ready()
+        if _setup_complete():
+            model_downloader.mark_ready()
+        else:
+            print("⚠️  3D sign animations not found. Open the website and they download automatically.")
         print(f"✅ SignBridge loaded {len(predictor.class_names)} glosses and dataset video mapping.")
     except Exception as e:
         print(f"⚠️ Startup warning: {e}")
@@ -267,7 +276,7 @@ async def startup_event():
 async def model_status():
     """Whether the model is installed, and download progress if it's being fetched."""
     state = model_downloader.state()
-    if state.get("status") == "missing" and _model_available():
+    if state.get("status") == "missing" and _setup_complete():
         model_downloader.mark_ready()
         state = model_downloader.state()
     state["ready"] = state.get("status") == "ready"
@@ -277,7 +286,7 @@ async def model_status():
 @app.post("/api/model/download")
 async def model_download():
     """Start downloading the model in the background. Safe to call more than once."""
-    if _model_available() and model_downloader.state().get("status") in ("missing", "ready"):
+    if _setup_complete() and model_downloader.state().get("status") in ("missing", "ready"):
         model_downloader.mark_ready()
         state = model_downloader.state()
     else:

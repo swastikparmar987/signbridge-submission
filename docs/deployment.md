@@ -13,11 +13,12 @@ The trained weights are published as assets on the [`model-v1` release](https://
 |---|---|---|
 | `trained_models/full_2731/ensemble_v2/exp16.int8.onnx` | 22 MB | Backend (Conformer) |
 | `trained_models/full_2731/ensemble_v2/exp17.int8.onnx` | 33 MB | Backend (Pyramid BiGRU) |
+| `data/dictionary_exemplars_32.npz` | 15 MB | 3D sign animations (Dictionary, Practice) |
 | `api/model/model.onnx.data` | 23 MB | Serverless API on Vercel |
 
 You get them in one of two ways:
 
-- **Automatically.** The first time someone opens the website, the backend downloads the two ensemble files in the background and the page shows progress. When the download finishes, the model loads without a restart.
+- **Automatically.** The first time someone opens the website, the backend downloads the ensemble and the 3D sign animations in the background and the page shows progress. When the download finishes, the model loads without a restart.
 - **Ahead of time.** Run `python scripts/download_model.py`. This is useful for Docker images, CI and offline machines.
 
 Both ways check every file against its SHA-256 checksum. The file list lives in one place, `signbridge/web/model_setup.py`. To mirror the files somewhere else, set `SIGNBRIDGE_MODEL_URL` to a base URL that serves them under the same names.

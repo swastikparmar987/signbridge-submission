@@ -28,7 +28,7 @@ class ModelFile:
     asset: str
     dest: str
     sha256: str
-    group: str  # "ensemble": needed by the web app. "serverless": the lightweight Vercel API model.
+    group: str  # "web": needed by the web app. "serverless": the lightweight Vercel API model.
 
     def path(self, root: Path = PROJECT_ROOT) -> Path:
         return root / self.dest
@@ -39,13 +39,20 @@ MODEL_FILES: List[ModelFile] = [
         "exp16.int8.onnx",
         "trained_models/full_2731/ensemble_v2/exp16.int8.onnx",
         "edbaf9a163c152b0db67444146e9b1a069c4d1066c2cfbac31a70a23f182ad28",
-        "ensemble",
+        "web",
     ),
     ModelFile(
         "exp17.int8.onnx",
         "trained_models/full_2731/ensemble_v2/exp17.int8.onnx",
         "9ef36d8947daaec0906cc05eddaa09b4490e242ea1cc5fce2337a6427e20a0b1",
-        "ensemble",
+        "web",
+    ),
+    ModelFile(
+        # 3D hand animations for all 2,731 signs (Dictionary and Practice)
+        "dictionary_exemplars_32.npz",
+        "data/dictionary_exemplars_32.npz",
+        "46599de4a2e9f44dad720bedac5efbe19aecb69f64925cef7b6f8bb473770d74",
+        "web",
     ),
     ModelFile(
         "model.onnx.data",
@@ -129,7 +136,7 @@ class ModelDownloader:
 
     def __init__(
         self,
-        groups: Iterable[str] = ("ensemble",),
+        groups: Iterable[str] = ("web",),
         root: Path = PROJECT_ROOT,
         on_ready: Optional[Callable[[], None]] = None,
     ) -> None:

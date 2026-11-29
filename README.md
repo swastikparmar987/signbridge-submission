@@ -136,7 +136,7 @@ Open **http://localhost:3000**. The landing page is at `/` and the studio is at 
 
 ### First launch
 
-The first time you open SignBridge, it downloads the recognition model (about 58 MB) automatically and shows the progress. When the download finishes, the studio opens on its own, with no restart. Every file is checked against its SHA-256 checksum, and later launches start instantly.
+The first time you open SignBridge, it downloads the recognition model and the 3D sign animations (about 73 MB) automatically and shows the progress. When the download finishes, the studio opens on its own, with no restart. Every file is checked against its SHA-256 checksum, and later launches start instantly.
 
 <p align="center"><img src=".github/assets/screen-first-launch.webp" alt="First-launch screen downloading the recognition model with a progress bar" width="640"></p>
 
