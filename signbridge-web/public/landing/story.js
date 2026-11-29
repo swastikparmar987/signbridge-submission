@@ -24,13 +24,18 @@
     L: { x: 0, y: 0, s: 1, rx: 0, ry: 0, rz: 0, pose: 'S', vis: 1 },
     R: { x: 1.5, y: -1.3, s: 1, rx: 0, ry: 0, rz: 0, pose: 'OPEN', vis: 0 },
     bridge: 0, brk: 0, ov: 0, glow: 0.2, rays: 0.3, tint: '#FF8A3D', ring: 0, dim: 0, act: 0, word: 0,
+    /* hand moments (moments.js): first touch, light painting, sign to sound, heartbeat, fall apart, try it */
+    touch: 0, paint: 0, sound: 0, heart: 0, morph: 0, play: 0,
   };
   const FILM = {
     story: [
       [0, { L: { x: -0.12, y: 0.42, s: 2.7, ry: 0.5, rz: 0.1, pose: 'S' }, glow: 0.25, rays: 0.32 }],
       [0.08, {}],
       [0.34, { L: { x: 0, y: 0.02, s: 2.5, ry: 0, rz: 0, pose: 'OPEN' }, glow: 1, rays: 0.62 }],
-      [0.56, { L: { x: -0.4, y: 0.3, s: 1.15, ry: -0.35, pose: 'HELLO' }, R: { x: 0.46, y: 0.28, s: 1.05, ry: -0.35, vis: 1, pose: 'HELLO' }, bridge: 1, glow: 0.55, rays: 0.32, ov: 0.3 }],
+      /* first touch: the hands reach in from both sides, index fingers almost meet, and the spark lights the bridge */
+      [0.44, { L: { x: -0.2, y: 0.12, s: 1.2, ry: -0.25, rz: -1.2, pose: 'POINT' }, R: { x: 0.2, y: 0.12, s: 1.1, ry: -0.25, rz: -1.2, vis: 1, pose: 'POINT' }, touch: 1, glow: 0.45, rays: 0.45 }],
+      [0.5, { touch: 1 }],
+      [0.56, { L: { x: -0.4, y: 0.3, s: 1.15, ry: -0.35, rz: 0, pose: 'HELLO' }, R: { x: 0.46, y: 0.28, s: 1.05, ry: -0.35, rz: 0, vis: 1, pose: 'HELLO' }, bridge: 1, glow: 0.55, rays: 0.32, ov: 0.3, touch: 0 }],
       [0.7, { act: 1 }],
       [1, { L: { x: -0.44 }, R: { x: 0.47 } }],
     ],
@@ -40,19 +45,25 @@
       [1, {}],
     ],
     how: [
-      [0, { act: 0, brk: 0, bridge: 0.9, L: { x: -0.22, y: 0.2, s: 1.4, ry: -0.3, pose: 'HELLO' }, R: { x: 0.66, y: -0.18, s: 0.85, ry: -0.35, vis: 1, pose: 'HELLO' }, ov: 1, tint: '#FF8A3D', glow: 0.4, rays: 0.22 }],
-      [0.3, {}], [0.37, { L: { pose: 'LOVE' }, R: { pose: 'LOVE' } }], [0.63, {}], [0.7, { L: { pose: 'B' }, R: { pose: 'OPEN' } }], [1, {}],
+      [0, { act: 1, brk: 0, bridge: 0.9, L: { x: -0.22, y: 0.2, s: 1.4, ry: -0.3, pose: 'HELLO' }, R: { x: 0.66, y: -0.18, s: 0.85, ry: -0.35, vis: 1, pose: 'HELLO' }, ov: 1, tint: '#FF8A3D', glow: 0.4, rays: 0.22, paint: 1, morph: 0, sound: 0 }],
+      [0.3, { paint: 1 }], [0.37, { L: { pose: 'LOVE' }, R: { pose: 'LOVE' }, paint: 0, act: 0, morph: 0 }],
+      [0.6, { morph: 1 }], [0.63, { morph: 1 }],
+      [0.7, { L: { pose: 'B' }, R: { pose: 'OPEN' }, act: 0, sound: 1, morph: 0 }], [1, { sound: 1 }],
     ],
     moments: [
-      [0, { L: { x: -0.4, y: 0.24, s: 1.1, ry: -0.3, pose: 'C' }, R: { x: 0.42, y: 0.22, s: 1, ry: -0.35, vis: 1, pose: 'OPEN' }, ov: 0.35, bridge: 0.85, tint: '#FF9A4D', rays: 0.24 }],
-      [0.2, {}], [0.27, { L: { pose: 'LOVE' }, R: { pose: 'LOVE' }, tint: '#FF6F86' }], [0.45, {}], [0.52, { L: { pose: 'HELLO' }, R: { pose: 'HELLO' }, tint: '#8FB4FF' }],
+      [0, { L: { x: -0.4, y: 0.24, s: 1.1, ry: -0.3, pose: 'C' }, R: { x: 0.42, y: 0.22, s: 1, ry: -0.35, vis: 1, pose: 'OPEN' }, ov: 0.35, bridge: 0.85, tint: '#FF9A4D', rays: 0.24, sound: 0, act: 0 }],
+      [0.2, { act: 0, sound: 0, heart: 0 }], [0.27, { L: { pose: 'LOVE' }, R: { pose: 'LOVE' }, tint: '#FF6F86', heart: 1 }], [0.45, { heart: 1 }], [0.52, { L: { pose: 'HELLO' }, R: { pose: 'HELLO' }, tint: '#8FB4FF', heart: 0 }],
       [0.7, {}], [0.77, { L: { pose: 'B' }, R: { pose: 'B' }, tint: '#6FE3C8' }], [1, {}],
     ],
     learn: [
       [0, { L: { x: 0.42, y: 0.02, s: 1.45, ry: 0.15, rz: 0, pose: 'LEARN' }, R: { x: 1.8, y: -0.2, vis: 0 }, bridge: 0, ov: 0.6, tint: '#FF8A3D', glow: 0.4, rays: 0.26 }],
       [1, {}],
     ],
-    promise: [[0, { L: { x: 0, y: 0.05, s: 1, ry: 0, pose: 'OPEN' }, dim: 0.75, ov: 0.25, rays: 0.2, glow: 0.3 }], [1, {}]],
+    play: [
+      [0, { L: { x: 0.2, y: 0.22, s: 1.0, ry: -0.3, rz: 0, pose: 'HELLO' }, R: { x: 0.66, y: 0.22, s: 0.92, ry: -0.3, rz: 0, vis: 1, pose: 'HELLO' }, bridge: 1, ov: 0.35, glow: 0.4, rays: 0.2, tint: '#FF8A3D', dim: 0, act: 0, play: 1 }],
+      [1, { play: 1 }],
+    ],
+    promise: [[0, { L: { x: 0, y: 0.05, s: 1, ry: 0, pose: 'OPEN' }, R: { x: 1.8, y: -0.2, vis: 0 }, bridge: 0, play: 0, dim: 0.75, ov: 0.25, rays: 0.2, glow: 0.3 }], [1, {}]],
     faq: [[0, { L: { x: -0.62, y: -0.05, s: 0.9, pose: 'OPEN' }, dim: 0.8 }], [1, {}]],
     finale: [
       /* the bridge spells its name: the hands part, the light flies into the word, then both sign I love you */
@@ -63,11 +74,12 @@
     ],
   };
   const FILM_M = {
-    story: [{ L: { x: -0.3, s: 1.5, y: 0.3 } }, {}, { L: { s: 1.15, y: 0.1 } }, { L: { x: -0.06, y: 0.6, s: 0.6, ry: -0.2 }, R: { x: 0.08, y: 0.16, s: 0.56, ry: 0.2 } }, { L: { x: -0.06 }, R: { x: 0.08 } }],
+    story: [{ L: { x: -0.3, s: 1.5, y: 0.3 } }, {}, { L: { s: 1.15, y: 0.1 } }, { L: { x: -0.14, y: 0.42, s: 0.62 }, R: { x: 0.14, y: 0.42, s: 0.58 } }, {}, { L: { x: -0.06, y: 0.6, s: 0.6, ry: -0.2 }, R: { x: 0.08, y: 0.16, s: 0.56, ry: 0.2 } }, { L: { x: -0.06 }, R: { x: 0.08 } }],
     silence: [{}, { L: { x: -0.08, y: 0.6 }, R: { x: 0.14, y: 0.18 } }],
     how: [{ L: { x: 0, y: 0.6, s: 0.7 }, R: { x: 0.55, y: 0.58, s: 0.42 } }],
     moments: [{ L: { x: -0.28, y: 0.5, s: 0.6 }, R: { x: 0.3, y: 0.5, s: 0.55 } }],
     learn: [{ L: { x: 0, y: 0.52, s: 0.72 } }],
+    play: [{ L: { x: -0.3, y: 0.5, s: 0.55 }, R: { x: 0.3, y: 0.5, s: 0.5 } }],
     promise: [{ L: { y: 0.1, s: 0.7 } }],
     faq: [{ L: { x: 0, y: 0, s: 0.7 } }],
     finale: [{ L: { x: -0.55, y: 0.62, s: 0.5 }, R: { x: 0.55, y: 0.62, s: 0.5 } }, {}, { L: { x: -0.6, y: 0.66 }, R: { x: 0.6, y: 0.66 } }],
@@ -111,7 +123,7 @@
     const A = TL[i].state, B = last ? A : TL[i + 1].state;
     const t = last ? 0 : smooth((y - TL[i].y) / Math.max(1, TL[i + 1].y - TL[i].y));
     const out = { L: hand(A.L, B.L, t), R: hand(A.R, B.R, t) };
-    for (const k of ['bridge', 'brk', 'ov', 'glow', 'rays', 'ring', 'dim', 'act', 'word']) out[k] = lerp(A[k], B[k], t);
+    for (const k of ['bridge', 'brk', 'ov', 'glow', 'rays', 'ring', 'dim', 'act', 'word', 'touch', 'paint', 'sound', 'heart', 'morph', 'play']) out[k] = lerp(A[k], B[k], t);
     const ca = hex(A.tint), cb = hex(B.tint); out.tint = ca.map((v, j) => lerp(v, cb[j], t));
     return out;
   }

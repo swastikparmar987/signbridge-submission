@@ -338,3 +338,35 @@ body.entered.end .sound-pill{opacity:0;pointer-events:none}
 html.nogl #gl{display:none}
 html.reduce .grain,html.reduce .label .dot,html.reduce .cue i::after{animation:none}
 html.reduce [data-win],html.reduce [data-win] .w,html.reduce [data-reveal]{transition:opacity .4s linear!important;transform:none!important;filter:none!important}
+
+/* ---------- 6 · Try it (moments.js) ---------- */
+.play{height:220vh}
+.play .copy{top:50%;bottom:auto;translate:0 -50%;max-width:440px}
+.play-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:30px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);width:max-content;max-width:100%}
+.play-tab{height:38px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);transition:color .25s,background .25s}
+.play-tab:hover{color:var(--ink)}
+.play-tab.on{color:var(--bg);background:var(--ink)}
+.play-body{margin-top:22px}
+.play-body .body{color:var(--muted);font-size:15px;line-height:1.55;max-width:380px}
+.play-form{display:flex;gap:8px;margin-top:18px;align-items:center}
+.play-input{flex:1;min-width:0;height:46px;padding:0 18px;border-radius:999px;font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);outline:none;transition:border-color .25s}
+.play-input:focus{border-color:var(--accent)}
+.play-input::placeholder{color:var(--faint)}
+.btn-sm-ghost{padding:12px 20px;font-size:13px}
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ask-chip{height:40px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:color .25s,border-color .25s,transform .25s}
+.ask-chip:hover{color:var(--ink);border-color:rgba(255,255,255,.3);transform:scale(1.03)}
+.ask-chip:active{transform:scale(.97)}
+.play-panel .fine{margin-top:12px;font-size:12px;color:var(--faint);min-height:1em}
+.play-caption{min-height:3em;line-height:1.6}
+.play-caption .who{display:inline-block;margin-right:6px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.play-caption .gloss{display:block;font-size:11px;letter-spacing:.12em;color:var(--faint)}
+.mirror-preview{position:absolute;right:var(--g);bottom:clamp(24px,6vh,64px);width:clamp(140px,16vw,220px);aspect-ratio:4/3;border-radius:18px;border:1px solid rgba(255,255,255,.16);transform:scaleX(-1);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);background:#000}
+/* sign to sound: the word that lands on the listener */
+.sb-spoken{position:fixed;left:0;top:0;z-index:6;pointer-events:none;font-family:var(--serif,Georgia),serif;font-style:italic;font-size:clamp(34px,4vw,62px);color:#FFE9D6;text-shadow:0 0 24px rgba(255,140,60,.8),0 6px 20px rgba(0,0,0,.6);opacity:0;transition:opacity .35s;white-space:nowrap}
+.sb-spoken.on{opacity:1}
+html.sb-hf, html.sb-hf body{cursor:pointer}
+@media (max-width:899px){
+  .play .copy{top:auto;bottom:max(84px,8vh);translate:none;left:var(--g);right:var(--g);max-width:none}
+  .mirror-preview{top:84px;bottom:auto;width:120px}
+}

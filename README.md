@@ -75,6 +75,25 @@ It's also a place to **learn**. A 3D dictionary shows how every sign is made, a 
 </tr>
 </table>
 
+### The landing page: two hands, ten moments
+
+The landing page tells the story with two 3D hands, a signer and a listener, joined by a bridge of light. Beyond signing, they react to you:
+
+<p align="center"><img src=".github/assets/landing-moments.webp" alt="The signer fingerspells HELLO; each letter crosses the light bridge and lands in a glowing row, then the hands meet in a high five" width="720"></p>
+
+| Moment | What happens | Where |
+|---|---|---|
+| **First touch** | The hands reach in from both sides, index fingers nearly meet, and a spark lights the bridge | Opening |
+| **Light painting** | Fingertips leave trails of light that drift to the listener | How it works |
+| **Fall apart, come together** | The signer dissolves into its 21 tracking points, which fly across and rebuild it | How it works |
+| **Sign to sound** | Each sign travels as a sound wave; the English word lands on the listener and is spoken | How it works |
+| **Shared heartbeat** | On "I love you", both hands pulse together and the light braids into a double stream | Moments |
+| **Catch the light** | Click anywhere to throw a spark that the listener catches | Anywhere |
+| **High five** | Click the listener and the hands meet in the middle | Anywhere |
+| **Spell your name** | Type a name; it's fingerspelled letter by letter and assembles in light | Try it |
+| **Ask the hands** | Say something; the signer signs it and the listener answers | Try it |
+| **Mirror me** | Turn on your camera and the 3D hand copies yours, finger by finger | Try it |
+
 ---
 
 ## How it works

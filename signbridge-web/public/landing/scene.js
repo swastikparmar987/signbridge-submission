@@ -10,6 +10,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { loadHand, applyPose, blendPose, POSES, JOINTS, LINKS, FINGERS } from './hand-rig.js';
+import { initMoments } from './moments.js';
 
 const SB = window.SB;
 const Sound = window.SBSound;
@@ -333,6 +334,10 @@ Promise.all([setup(H.L, '/models/hand-right.glb', 'velvet'), setup(H.R, '/models
   })
   .catch(() => { fail(); canvas.style.opacity = 0 });
 
+/* ---------- Moments: what the hands do beyond signing (moments.js) ---------- */
+const M = initMoments({ scene, camera, renderer, H, bridgeMat, glowTex, coreTex, additive, SB, Sound, mobile, CAM_Z, FOV });
+SB.moments = M;
+
 /* ---------- Loop ---------- */
 const V = THREE.Vector3;
 const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
@@ -419,6 +424,7 @@ function frame(now) {
     }
   }
   if (SB.pulse !== perf.pulse) perf.pulse = SB.pulse;
+  M.targets(SL, SR, S, dt, opening);
 
   /* poses (staggered finger by finger, then damped) */
   const kp = 1 - Math.exp(-dt * 7);
@@ -434,6 +440,7 @@ function frame(now) {
     H.L.g.position.x += arc * 0.16 * sL * G.act; H.L.g.position.y += Math.sin(perfPh * Math.PI * 2) * 0.07 * sL * G.act;
     H.L.g.rotation.z -= arc * 0.22 * G.act; H.L.g.rotation.y += Math.sin(perfPh * Math.PI * 2) * 0.18 * G.act;
   }
+  M.afterPlace(dt, t, m);
   /* hands are alive: fingers breathe a little, and a hello is a real wave */
   for (const [h, SS, ph] of [[H.L, SL, 0], [H.R, SR, 2.1]]) {
     h.wave = damp(h.wave || 0, !opening && SS.to === 'HELLO' && SS.t > 0.5 ? 1 : 0, 3, dt);
@@ -444,6 +451,7 @@ function frame(now) {
       const a = SB.reduce ? 0 : Math.sin(t * 1.25 + k * 1.1 + ph) * 0.05, src = h.pose[f];
       lv[f] = { spread: src.spread + a * 0.3, mcp: src.mcp + a, pip: src.pip + a * 0.7, dip: src.dip + a * 0.5 };
     });
+    M.livePose(h, lv);
     if (h.rig) applyPose(h.rig, lv, 1);
   }
   joints3(H.L); joints3(H.R);
@@ -571,6 +579,7 @@ function frame(now) {
   bloom.strength = 0.75 + G.glow * 0.35 + burstK * 0.7 + G.ring * 0.4;
   lens.uniforms.uCA.value = 0.0012 + burstK * 0.005;
   canvas.style.opacity = (1 - G.dim * 0.6).toFixed(3);
+  M.update(dt, t, { G, beat, perf, SL, opening });
   composer.render();
 }
 requestAnimationFrame(frame);

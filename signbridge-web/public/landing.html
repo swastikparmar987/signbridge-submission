@@ -188,7 +188,51 @@
     </div>
   </section>
 
-  <!-- 6 · PROMISE -->
+  <!-- 6 · TRY IT -->
+  <section class="ch play" id="play" aria-labelledby="playTitle">
+    <div class="stage">
+      <div class="copy copy-left play-panel" data-win="0,9">
+        <p class="label">05 <span class="rule"></span> Try it</p>
+        <h2 class="h2" id="playTitle" data-split>Now it&rsquo;s <em>your turn.</em></h2>
+        <div class="play-tabs" role="tablist" aria-label="Ways to play">
+          <button class="play-tab on" role="tab" aria-selected="true" aria-controls="panelSpell" id="tabSpell">Spell your name</button>
+          <button class="play-tab" role="tab" aria-selected="false" aria-controls="panelAsk" id="tabAsk" tabindex="-1">Ask the hands</button>
+          <button class="play-tab" role="tab" aria-selected="false" aria-controls="panelMirror" id="tabMirror" tabindex="-1">Mirror me</button>
+        </div>
+        <div class="play-body" id="panelSpell" role="tabpanel" aria-labelledby="tabSpell">
+          <p class="body">Type your name. Watch it fingerspelled in ASL, letter by letter, as each one crosses the bridge.</p>
+          <form class="play-form" id="spellForm" autocomplete="off">
+            <input class="play-input" id="spellInput" maxlength="14" placeholder="Your name" aria-label="Your name" spellcheck="false">
+            <button class="btn-primary btn-sm" type="submit">Sign it <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></button>
+          </form>
+        </div>
+        <div class="play-body" id="panelAsk" role="tabpanel" aria-labelledby="tabAsk" hidden>
+          <p class="body">Say something to the hands. The signer signs it and the listener answers.</p>
+          <div class="ask-chips" role="group" aria-label="Things to say">
+            <button class="ask-chip" data-phrase="hello">Hello</button>
+            <button class="ask-chip" data-phrase="thanks">Thank you</button>
+            <button class="ask-chip" data-phrase="love">I love you</button>
+            <button class="ask-chip" data-phrase="how">How are you?</button>
+            <button class="ask-chip" data-phrase="meet">Nice to meet you</button>
+          </div>
+          <form class="play-form" id="askForm" autocomplete="off">
+            <input class="play-input" id="askInput" maxlength="40" placeholder="Or type a few words" aria-label="Something to say">
+            <button class="btn-ghost btn-sm-ghost" type="submit">Ask</button>
+          </form>
+        </div>
+        <div class="play-body" id="panelMirror" role="tabpanel" aria-labelledby="tabMirror" hidden>
+          <p class="body">Turn on your camera and the 3D hand copies yours, finger by finger. Your video stays on this page.</p>
+          <button class="btn-primary btn-sm" type="button" id="mirrorBtn">Use my camera <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></button>
+          <p class="fine" id="mirrorStatus"></p>
+        </div>
+        <p class="now play-caption" id="playCaption" aria-live="polite"></p>
+      </div>
+      <video id="mirrorVideo" muted playsinline hidden></video>
+      <canvas id="mirrorPreview" class="mirror-preview" hidden aria-label="Your camera"></canvas>
+    </div>
+  </section>
+
+  <!-- 7 · PROMISE -->
   <section class="ch promise" aria-label="Our promise">
     <div class="stage">
       <p class="promise-text" id="promise"><span class="pl">Every sign deserves to be understood.</span> <span class="pl">Every person deserves to be <em>heard.</em></span></p>
@@ -198,7 +242,7 @@
   <!-- 7 · FAQ -->
   <section class="faq" id="faq" aria-labelledby="faqTitle">
     <div class="faq-wrap">
-      <p class="label" data-reveal>05 <span class="rule"></span> Questions</p>
+      <p class="label" data-reveal>06 <span class="rule"></span> Questions</p>
       <h2 class="h2" id="faqTitle" data-reveal>Good questions.<br><em>Honest answers.</em></h2>
       <div class="qa" data-reveal>
         <details><summary>Who is SignBridge for?<i aria-hidden="true"></i></summary><p>For Deaf and hard of hearing people who sign, and for everyone who wants to understand them: family, friends, coworkers, teachers and anyone learning sign language.</p></details>
@@ -234,6 +278,39 @@
 <script src="/landing/sound.js"></script>
 <script src="/landing/story.js"></script>
 <script type="module" src="/landing/scene.js"></script>
+<script>
+/* "Try it" controls: they call into the 3D scene once it has loaded (window.SB.moments) */
+(() => {
+  const M = () => window.SB && window.SB.moments;
+  const tabs = [...document.querySelectorAll('.play-tab')];
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    tabs.forEach(t => { const on = t === tab; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on });
+    if (M()) M().resetPlay(); else document.getElementById('playCaption').textContent = '';
+    if (tab.id !== 'tabMirror' && M() && M().mirror.on) { M().stopMirror(document.getElementById('mirrorPreview')); mirrorBtn.firstChild.textContent = 'Use my camera ' }
+  }));
+  document.querySelector('.play-tabs').addEventListener('keydown', e => {
+    const i = tabs.indexOf(document.activeElement); if (i < 0 || !/Arrow(Left|Right)/.test(e.key)) return;
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); n.click();
+  });
+  document.getElementById('spellForm').addEventListener('submit', e => {
+    e.preventDefault(); const v = document.getElementById('spellInput').value;
+    if (!M() || !M().spellName(v)) document.getElementById('playCaption').textContent = 'Type a name with letters A to Z.';
+  });
+  document.querySelectorAll('.ask-chip').forEach(c => c.addEventListener('click', () => M() && M().askHands(c.dataset.phrase)));
+  document.getElementById('askForm').addEventListener('submit', e => {
+    e.preventDefault(); const v = document.getElementById('askInput').value; M() && M().askHands(null, v);
+  });
+  const mirrorBtn = document.getElementById('mirrorBtn'), status = document.getElementById('mirrorStatus');
+  mirrorBtn.addEventListener('click', async () => {
+    const m = M(); if (!m) return;
+    const preview = document.getElementById('mirrorPreview');
+    if (m.mirror.on) { m.stopMirror(preview); mirrorBtn.firstChild.textContent = 'Use my camera '; status.textContent = ''; return }
+    await m.startMirror(document.getElementById('mirrorVideo'), preview, t => (status.textContent = t));
+    if (m.mirror.on) mirrorBtn.firstChild.textContent = 'Stop camera ';
+  });
+})();
+</script>
 
 <!-- First launch: start downloading the recognition model while the visitor watches the intro. -->
 <a id="sb-model-pill" href="/app" hidden
