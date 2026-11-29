@@ -19,7 +19,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DEFAULT_BASE_URL = "https://github.com/swastikparmar987/signbridge/releases/download/model-v1"
+DEFAULT_BASE_URL = "https://github.com/swastikparmar987/signbridge/releases/download/v1"
 CHUNK_SIZE = 1 << 20
 
 

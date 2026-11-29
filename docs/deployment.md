@@ -7,7 +7,7 @@ SignBridge has two parts:
 
 ## Model weights
 
-The trained weights are published as assets on the [`model-v1` release](https://github.com/swastikparmar987/signbridge/releases/tag/model-v1) and are not stored in git.
+The trained weights are published as assets on the [`v1` release](https://github.com/swastikparmar987/signbridge/releases/tag/v1) and are not stored in git.
 
 | File | Size | Used by |
 |---|---|---|
